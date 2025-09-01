@@ -560,16 +560,20 @@ static BOOL _preparedOnce = NO;
 
 - (BOOL)containsWebView:(UIView*)view remainingSubviewDepth:(int)remainingSubviewDepth {
   if (remainingSubviewDepth < 0) {
+    NSLog(@"containsWebView: depth limit reached (<0) for view=%@", NSStringFromClass([view class]));
     return NO;
   }
   if ([view isKindOfClass:[WKWebView class]]) {
+    NSLog(@"containsWebView: found WKWebView at remainingDepth=%d, in view=%@", remainingSubviewDepth, NSStringFromClass([view class]));
     return YES;
   }
   for (UIView* subview in view.subviews) {
     if ([self containsWebView:subview remainingSubviewDepth:remainingSubviewDepth - 1]) {
+      NSLog(@"containsWebView: found WKWebView in subtree of %@, nextRemainingDepth=%d", NSStringFromClass([view class]), (remainingSubviewDepth - 1));
       return YES;
     }
   }
+  NSLog(@"containsWebView: no WKWebView found under %@, remainingDepth=%d", NSStringFromClass([view class]), remainingSubviewDepth);
   return NO;
 }
 
@@ -594,7 +598,7 @@ static BOOL _preparedOnce = NO;
         // Passing a limit of 0 means only searching for platform view itself; Pass 1 to include its
         // children as well, and so on. We should be conservative and start with a small number. The
         // AdMob banner has a WKWebView at depth 7.
-        if ([self containsWebView:self.embeddedView remainingSubviewDepth:1]) {
+        if ([self containsWebView:self.embeddedView remainingSubviewDepth:10]) {
           [self removeGestureRecognizer:self.delayingRecognizer];
           [self addGestureRecognizer:self.delayingRecognizer];
         }
